@@ -1,0 +1,5 @@
+/qwen-cli
+*.exe
+*.test
+*.out
+/.codex/
