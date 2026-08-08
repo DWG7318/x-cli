@@ -1,0 +1,5 @@
+/doubao-cli
+*.exe
+*.test
+*.out
+/.codex/

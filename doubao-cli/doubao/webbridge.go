@@ -39,7 +39,7 @@ const NewConversationScript = `
   const visible=e=>!!(e&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length));
   const clean=s=>(s||'').replace(/\s+/g,' ').trim();
   const candidates=[...document.querySelectorAll('#flow_chat_sidebar button,#flow_chat_sidebar [role="button"],#flow_chat_sidebar a,#flow_chat_sidebar div')]
-    .filter(e=>visible(e)&&/^新对话(?:\s|$)/.test(clean(e.innerText||e.textContent)))
+    .filter(e=>visible(e)&&/^(?:新对话|新對話)(?:\s|$)/.test(clean(e.innerText||e.textContent)))
     .sort((a,b)=>(a.getBoundingClientRect().width*a.getBoundingClientRect().height)-(b.getBoundingClientRect().width*b.getBoundingClientRect().height));
   const target=candidates[0];
   if(!target) return {ok:false,error:'new_chat_control_missing'};

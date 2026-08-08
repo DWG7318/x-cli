@@ -28,3 +28,11 @@ func TestSubmitAndAnswerScriptsFreezeOneSubmitAndStableFields(t *testing.T) {
 		}
 	}
 }
+
+func TestNewConversationScriptSupportsSimplifiedAndTraditionalChinese(t *testing.T) {
+	for _, label := range []string{"新对话", "新對話"} {
+		if !strings.Contains(NewConversationScript, label) {
+			t.Fatalf("new conversation script missing %q", label)
+		}
+	}
+}
