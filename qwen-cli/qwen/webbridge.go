@@ -1,5 +1,16 @@
 package qwen
 
+import (
+	"encoding/json"
+	"fmt"
+)
+
+type AnswerSnapshot struct {
+	Count     int    `json:"count"`
+	Latest    string `json:"latest"`
+	Streaming bool   `json:"streaming"`
+}
+
 type ActionResult struct {
 	OK    bool   `json:"ok"`
 	Error string `json:"error"`
@@ -29,5 +40,51 @@ const NewConversationScript = `
   if(!target)return {ok:false,error:'new_chat_control_missing'};
   target.click();
   return {ok:true};
+})()
+`
+
+func PromptInputScript(prompt string) string {
+	encoded, _ := json.Marshal(prompt)
+	return fmt.Sprintf(`
+(async () => {
+  const visible=e=>!!(e&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length));
+  const input=[...document.querySelectorAll('[contenteditable="true"][role="textbox"][data-slate-editor="true"]')].find(visible);
+  if(!input)return {ok:false,error:'prompt_input_missing'};
+  input.focus();
+  const handled=!input.dispatchEvent(new InputEvent('beforeinput',{inputType:'insertText',data:%s,bubbles:true,cancelable:true,composed:true}));
+  if(!handled)return {ok:false,error:'slate_input_not_accepted'};
+  for(let i=0;i<40;i++){
+    const send=[...document.querySelectorAll('button[aria-label="发送消息"]')].find(visible);
+    const disabled=!send||!!send.disabled||send.getAttribute('aria-disabled')==='true';
+    if(!disabled)return {ok:true};
+    await new Promise(r=>setTimeout(r,50));
+  }
+  return {ok:false,error:'send_button_not_ready'};
+})()
+`, encoded)
+}
+
+const SubmitPromptScript = `
+(() => {
+  function qwenSubmitPrompt() {
+    const visible=e=>!!(e&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length));
+    const target=[...document.querySelectorAll('button[aria-label="发送消息"]')].find(visible);
+    if(!target)return {ok:false,error:'send_button_missing'};
+    const disabled=!!target.disabled||target.getAttribute('aria-disabled')==='true'||/disabled|loading|cursor-not-allowed/i.test(String(target.className||''));
+    if(disabled)return {ok:false,error:'send_button_not_ready'};
+    target.click();
+    return {ok:true};
+  }
+  return qwenSubmitPrompt();
+})()
+`
+
+const AnswerSnapshotScript = `
+(() => {
+  const visible=e=>!!(e&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length));
+  const clean=s=>(s||'').replace(/\s+/g,' ').trim();
+  const answers=[...document.querySelectorAll('.qk-md-text')].filter(visible);
+  const latestNode=answers[answers.length-1];
+  return {count:answers.length,latest:clean(latestNode?.innerText||latestNode?.textContent),streaming:!!latestNode&&!latestNode.classList.contains('complete')};
 })()
 `

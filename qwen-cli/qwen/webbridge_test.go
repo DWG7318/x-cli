@@ -23,3 +23,22 @@ func TestNewConversationScriptSupportsQwenLabels(t *testing.T) {
 		}
 	}
 }
+
+func TestPromptSubmitAndAnswerScriptsMatchObservedQwenSurface(t *testing.T) {
+	promptScript := PromptInputScript("marker\nwith quote: \"")
+	for _, token := range []string{"data-slate-editor", "beforeinput", "insertText", `marker\nwith quote: \"`} {
+		if !strings.Contains(promptScript, token) {
+			t.Fatalf("prompt script missing %q", token)
+		}
+	}
+	for _, token := range []string{`aria-label="发送消息"`, "send_button_not_ready", "qwenSubmitPrompt"} {
+		if !strings.Contains(SubmitPromptScript, token) {
+			t.Fatalf("submit script missing %q", token)
+		}
+	}
+	for _, token := range []string{".qk-md-text", "complete", "count", "latest"} {
+		if !strings.Contains(AnswerSnapshotScript, token) {
+			t.Fatalf("answer script missing %q", token)
+		}
+	}
+}

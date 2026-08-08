@@ -16,8 +16,19 @@
 - Safe origin: exact `https://www.qianwen.com`
 - Surface revision: `qwen-web-dom-v1`
 
-## Pending Authenticated Archaeology
+## Verified Authenticated Text Surface
 
-- Freeze assistant-message selectors after owner login.
-- Verify one CLI-owned new conversation with one marker prompt.
-- Freeze completion detection using two stable non-empty samples after loading ends.
+- Editor: Slate `[data-slate-editor="true"]`; generic DOM fill is rejected because it does not update Slate state.
+- Input event: cancelable `beforeinput` with `inputType="insertText"`; submission is allowed only after Slate consumes the event and enables the send control.
+- Submit control: visible `button[aria-label="发送消息"]`; one click only after `disabled=false`.
+- Assistant answer: visible `.qk-md-text`; `complete` marks the non-streaming state.
+- Final condition: answer count increased after a new conversation, non-empty answer, `complete`, and two identical stable samples.
+
+## Bounded Live Proof
+
+- New CLI-owned conversations: `2` total during archaeology and final CLI verification.
+- Prompt submissions: `1` per owned conversation; no retry or continuation.
+- Final CLI marker: exact `BOM-QWEN-CLI-TEXT-002`.
+- Final answer SHA-256: `df4ca15620e1fb46363fa3e9619e25101cc1cfd0b5226b6b18f8abccc73664c3`.
+- Stable samples: `2`.
+- Existing conversations opened or read: `0`.
